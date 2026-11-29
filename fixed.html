@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clearleaf Studio — After (Fixed Version)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --danger: #b91c1c;
+      --success-bg: #ecfdf5;
+      --success-ink: #065f46;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* FIX 2: Sticky navbar elevated to z-index: 50 with crisp backdrop */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; color: var(--accent-dark); font-size: 18px; }
+    .nav-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible {
+      color: var(--accent-dark);
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* FIX 1 & 2 & 5: Fluid width, lower z-index than sticky header, high-contrast copy */
+    .hero {
+      width: 100%;
+      margin: 0 0 24px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: clamp(22px, 5vw, 38px);
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 5vw, 32px);
+      line-height: 1.2;
+    }
+    /* FIX 5: WCAG AA compliant contrast (#cbd5e1 on #0f172a > 10:1) */
+    .hero p {
+      margin: 0 0 22px;
+      color: #cbd5e1;
+      font-size: 15px;
+      max-width: 580px;
+    }
+
+    /* FIX 1: Responsive wrapping CTA group, zero horizontal overflow down to 320px */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:focus-visible, .btn-ghost:focus-visible, .toggle-btn:focus-visible {
+      outline: 3px solid #5eead4;
+      outline-offset: 2px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border: 1px solid #64748b;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* FIX 5: Reserved min-height eliminates layout shift (CLS = 0) */
+    .preview-box {
+      min-height: 76px;
+      margin-bottom: 28px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background-color 0.2s ease;
+    }
+    .preview-box.loaded {
+      background: #ccfbf1;
+      color: #134e4a;
+      font-weight: 600;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .section { margin-bottom: 32px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .toggle-wrap {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+    }
+    .toggle-btn[aria-pressed="true"] {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Responsive grid collapses cleanly to 1 column on narrow screens */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .price {
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .billing-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(18px, 4vw, 24px);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+    .error-text {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      padding: 0;
+    }
+    .status-msg.success {
+      padding: 10px 12px;
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border: 1px solid #a7f3d0;
+    }
+    .status-msg.error {
+      padding: 10px 12px;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">Clearleaf Studio</div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+        <a href="#contact">Book Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Clean landing pages for independent makers</h1>
+      <p>Fixed version: fluid layout with zero horizontal overflow at 375px, proper sticky header stacking, working monthly/annual pricing state, accessible contrast, reserved banner space (no CLS), and validated form feedback.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Free Quote</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">View Plans</button>
+      </div>
+    </section>
+
+    <div class="preview-box" id="late-banner" aria-live="polite">
+      <span style="font-size:13px; color:#475569;">Loading promo banner (height reserved — zero layout shift)...</span>
+    </div>
+
+    <section class="section" id="pricing">
+      <div class="section-head">
+        <div>
+          <h2 style="margin:0;">Simple Plans</h2>
+          <div style="font-size:13px; color:#475569;">Switch between monthly and annual billing</div>
+        </div>
+        <div class="toggle-wrap" role="group" aria-label="Billing interval">
+          <button type="button" class="toggle-btn" id="btn-monthly" aria-pressed="true">Monthly</button>
+          <button type="button" class="toggle-btn" id="btn-annual" aria-pressed="false">Annual (-20%)</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <strong>Starter Fix</strong>
+          <div class="price-row">
+            <span class="price" data-monthly="$45" data-annual="$36">$45</span>
+            <span class="billing-label" data-monthly="/ fixed fix" data-annual="/ bundle rate">/ fixed fix</span>
+          </div>
+          <div style="font-size:13px; color:#475569;">1–2 targeted layout or JS fixes</div>
+        </div>
+        <div class="card">
+          <strong>Full Page Rescue</strong>
+          <div class="price-row">
+            <span class="price" data-monthly="$65" data-annual="$52">$65</span>
+            <span class="billing-label" data-monthly="/ page" data-annual="/ bundle page">/ page</span>
+          </div>
+          <div style="font-size:13px; color:#475569;">Up to 5 fixes + desktop/mobile QA</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="form-card">
+        <h2 style="margin:0 0 8px;">Request a Quote</h2>
+        <p style="margin:0 0 16px; font-size:13px; color:#475569;">Demo form only — validates locally with no network request or data collection.</p>
+        <form id="lead-form" novalidate>
+          <div class="field">
+            <label for="name">Your Name</label>
+            <input id="name" name="name" placeholder="Alex Rivera" autocomplete="off" />
+            <div class="error-text" id="err-name"></div>
+          </div>
+          <div class="field">
+            <label for="email">Work Email</label>
+            <input id="email" name="email" type="email" placeholder="alex@example.com" autocomplete="off" />
+            <div class="error-text" id="err-email"></div>
+          </div>
+          <div class="field">
+            <label for="notes">Page URL / Issue</label>
+            <textarea id="notes" name="notes" rows="2" placeholder="Mobile nav breaks under 400px..."></textarea>
+            <div class="error-text" id="err-notes"></div>
+          </div>
+          <button type="submit" class="btn-primary">Send Request</button>
+          <div class="status-msg" id="form-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // FIX 3: Properly sync both toggle buttons, aria-pressed, and all price + billing labels
+    (function () {
+      var btnMonthly = document.getElementById('btn-monthly');
+      var btnAnnual = document.getElementById('btn-annual');
+
+      function setBilling(mode) {
+        var isAnnual = mode === 'annual';
+        btnMonthly.setAttribute('aria-pressed', String(!isAnnual));
+        btnAnnual.setAttribute('aria-pressed', String(isAnnual));
+        document.querySelectorAll('.price, .billing-label').forEach(function (el) {
+          el.textContent = isAnnual ? el.dataset.annual : el.dataset.monthly;
+        });
+      }
+
+      btnMonthly.addEventListener('click', function () { setBilling('monthly'); });
+      btnAnnual.addEventListener('click', function () { setBilling('annual'); });
+    })();
+
+    // FIX 4: Prevent accidental reload, validate real input IDs, show accessible inline errors & confirmation
+    (function () {
+      var form = document.getElementById('lead-form');
+      var nameInput = document.getElementById('name');
+      var emailInput = document.getElementById('email');
+      var notesInput = document.getElementById('notes');
+      var statusEl = document.getElementById('form-status');
+
+      function setFieldError(input, errId, msg) {
+        var errEl = document.getElementById(errId);
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+        errEl.textContent = msg;
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var name = nameInput.value.trim();
+        var email = emailInput.value.trim();
+        var notes = notesInput.value.trim();
+        var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        setFieldError(nameInput, 'err-name', name ? '' : 'Please enter your name.');
+        setFieldError(emailInput, 'err-email', emailOk ? '' : 'Please enter a valid email address.');
+        setFieldError(notesInput, 'err-notes', notes.length >= 6 ? '' : 'Please briefly describe the issue (6+ chars).');
+
+        if (!name || !emailOk || notes.length < 6) {
+          statusEl.className = 'status-msg error';
+          statusEl.textContent = 'Please fix the highlighted fields above before submitting.';
+          return;
+        }
+
+        statusEl.className = 'status-msg success';
+        statusEl.textContent = 'Demo validated cleanly! No data was sent externally (offline showcase).';
+        form.reset();
+      });
+    })();
+
+    // FIX 5: Populate inside pre-reserved height container so page below never jumps
+    setTimeout(function () {
+      var box = document.getElementById('late-banner');
+      if (box) {
+        box.classList.add('loaded');
+        box.textContent = 'Promo banner loaded smoothly with zero Cumulative Layout Shift (reserved min-height).';
+      }
+    }, 650);
+  </script>
+</body>
+</html>

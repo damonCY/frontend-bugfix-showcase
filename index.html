@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Bug-Fix & Responsive QA Showcase — Live Before/After</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-light: #1f2937;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --bad: #f87171;
+      --good: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 30px); }
+    .subtitle { margin: 0; color: var(--muted); max-width: 680px; font-size: 14px; }
+
+    .price-pill-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .price-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 132px;
+    }
+    .price-pill strong { display: block; font-size: 18px; color: var(--text); }
+    .price-pill span { font-size: 12px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .btn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      background: var(--panel-light);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #042f2e;
+      border-color: var(--accent);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stage.split {
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    }
+    .frame-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+    .frame-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .badge-bad { color: var(--bad); font-weight: 700; }
+    .badge-good { color: var(--good); font-weight: 700; }
+    .frame-meta { color: var(--muted); font-size: 12px; }
+
+    .viewport-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #020617;
+      border-radius: 8px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    iframe {
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #ffffff;
+      height: 540px;
+      transition: width 0.2s ease;
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .issue-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .issue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .issue-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #5eead4;
+      border: 1px solid #334155;
+    }
+    .issue-card h3 { margin: 0; font-size: 15px; }
+    .issue-card p { margin: 6px 0; font-size: 13px; color: var(--muted); }
+    .issue-card code {
+      background: #020617;
+      color: #93c5fd;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="eyebrow">Original Interactive Service Sample</span>
+        <h1>Frontend Page Bug-Fix &amp; Mobile Responsive Rescue</h1>
+        <p class="subtitle">
+          A 100% original, privacy-free before/after demonstration built on a fictional landing page (<strong>Clearleaf Studio</strong>). Switch between <strong>Before</strong>, <strong>After</strong>, or <strong>Side-by-Side</strong>, and test <strong>Mobile (375px)</strong> vs <strong>Desktop</strong> live below.
+        </p>
+      </div>
+      <div class="price-pill-row" aria-label="Sample service tiers">
+        <div class="price-pill">
+          <strong>$45</strong>
+          <span>1–2 Fixes · 24h</span>
+        </div>
+        <div class="price-pill">
+          <strong>$65</strong>
+          <span>Full Page (5 Fixes) · 48h</span>
+        </div>
+        <div class="price-pill">
+          <strong>$110</strong>
+          <span>Page + JS Utility · 72h</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="btn-group" role="group" aria-label="View mode">
+        <button type="button" class="ctrl-btn" id="mode-split" aria-pressed="true">Side-by-Side</button>
+        <button type="button" class="ctrl-btn" id="mode-before" aria-pressed="false">Before (Broken)</button>
+        <button type="button" class="ctrl-btn" id="mode-after" aria-pressed="false">After (Fixed)</button>
+      </div>
+      <div class="btn-group" role="group" aria-label="Viewport width">
+        <button type="button" class="ctrl-btn" id="vp-mobile" aria-pressed="true">Mobile 375px</button>
+        <button type="button" class="ctrl-btn" id="vp-tablet" aria-pressed="false">Tablet 768px</button>
+        <button type="button" class="ctrl-btn" id="vp-desktop" aria-pressed="false">Desktop 100%</button>
+      </div>
+    </div>
+
+    <div class="stage split" id="stage">
+      <div class="frame-card" id="card-before">
+        <div class="frame-header">
+          <span class="badge-bad">BEFORE — 5 Active Bugs</span>
+          <span class="frame-meta" id="meta-before">375px viewport · Try scrolling, toggling Annual, or submitting form</span>
+        </div>
+        <div class="viewport-shell">
+          <iframe id="frame-before" src="./broken.html" title="Broken version before fixes" style="width: 375px;"></iframe>
+        </div>
+      </div>
+
+      <div class="frame-card" id="card-after">
+        <div class="frame-header">
+          <span class="badge-good">AFTER — Verified Clean Fix</span>
+          <span class="frame-meta" id="meta-after">375px viewport · Zero overflow, working toggle &amp; validation</span>
+        </div>
+        <div class="viewport-shell">
+          <iframe id="frame-after" src="./fixed.html" title="Fixed version after repairs" style="width: 375px;"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin:0 0 14px; font-size:18px;">Sample Audit &amp; Fix Summary (Included With Every Order)</h2>
+    <div class="audit-grid">
+      <article class="issue-card">
+        <div class="issue-top">
+          <h3>1. Mobile Horizontal Overflow &amp; Clipped CTA</h3>
+          <span class="issue-tag">CSS Responsive</span>
+        </div>
+        <p><strong>Root cause:</strong> Fixed <code>width: 760px</code> hero and <code>margin-left: 260px</code> button container broke mobile screens under 760px.</p>
+        <p><strong>Fix:</strong> Replaced with fluid <code>max-width</code> container, <code>clamp()</code> typography, and wrapping flex actions verified down to 320px.</p>
+      </article>
+
+      <article class="issue-card">
+        <div class="issue-top">
+          <h3>2. Sticky Navbar Covered on Scroll</h3>
+          <span class="issue-tag">Stacking / z-index</span>
+        </div>
+        <p><strong>Root cause:</strong> <code>.navbar</code> used <code>z-index: 1</code> while <code>.hero</code> set <code>z-index: 10</code>, causing the hero box to slide over the navigation bar.</p>
+        <p><strong>Fix:</strong> Elevated navbar to <code>z-index: 50</code> with subtle backdrop blur and reset content sections to <code>z-index: 1</code>.</p>
+      </article>
+
+      <article class="issue-card">
+        <div class="issue-top">
+          <h3>3. Annual/Monthly Pricing Toggle Dead</h3>
+          <span class="issue-tag">JavaScript State</span>
+        </div>
+        <p><strong>Root cause:</strong> Click handler queried <code>.price-value</code> (non-existent class) and ignored monthly clicks and <code>aria-pressed</code> state.</p>
+        <p><strong>Fix:</strong> Unified state helper updating both buttons, <code>aria-pressed</code>, prices, and billing labels cleanly.</p>
+      </article>
+
+      <article class="issue-card">
+        <div class="issue-top">
+          <h3>4. Lead Form Silent Reload / No Validation</h3>
+          <span class="issue-tag">Form UX</span>
+        </div>
+        <p><strong>Root cause:</strong> Missing <code>event.preventDefault()</code> plus mismatched element ID (<code>user-email</code>) wiped inputs on submit without feedback.</p>
+        <p><strong>Fix:</strong> Added client-side field validation, inline accessible error states (<code>aria-invalid</code>), and live status messaging.</p>
+      </article>
+
+      <article class="issue-card">
+        <div class="issue-top">
+          <h3>5. Low Contrast &amp; Layout Shift (CLS)</h3>
+          <span class="issue-tag">A11y / Core Web Vitals</span>
+        </div>
+        <p><strong>Root cause:</strong> Dark-on-dark hero copy failed WCAG AA contrast, and delayed banner injection shifted all content downward.</p>
+        <p><strong>Fix:</strong> Upgraded contrast to WCAG AA (&gt;10:1) and reserved container <code>min-height</code> so late content loads with zero jump.</p>
+      </article>
+    </div>
+
+    <footer>
+      <span>100% original fictional showcase · Zero external tracking or third-party dependencies</span>
+      <span>Ready for static hosting on GitHub Pages / Cloudflare Pages ($0 cost)</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      var cardBefore = document.getElementById('card-before');
+      var cardAfter = document.getElementById('card-after');
+      var frameBefore = document.getElementById('frame-before');
+      var frameAfter = document.getElementById('frame-after');
+      var metaBefore = document.getElementById('meta-before');
+      var metaAfter = document.getElementById('meta-after');
+
+      var modeBtns = {
+        split: document.getElementById('mode-split'),
+        before: document.getElementById('mode-before'),
+        after: document.getElementById('mode-after')
+      };
+      var vpBtns = {
+        mobile: document.getElementById('vp-mobile'),
+        tablet: document.getElementById('vp-tablet'),
+        desktop: document.getElementById('vp-desktop')
+      };
+
+      function setMode(mode) {
+        Object.keys(modeBtns).forEach(function (k) {
+          modeBtns[k].setAttribute('aria-pressed', String(k === mode));
+        });
+        stage.classList.toggle('split', mode === 'split');
+        cardBefore.style.display = (mode === 'after') ? 'none' : 'flex';
+        cardAfter.style.display = (mode === 'before') ? 'none' : 'flex';
+      }
+
+      function setViewport(vp) {
+        Object.keys(vpBtns).forEach(function (k) {
+          vpBtns[k].setAttribute('aria-pressed', String(k === vp));
+        });
+        var width = vp === 'mobile' ? '375px' : (vp === 'tablet' ? '768px' : '100%');
+        var label = vp === 'mobile' ? '375px viewport' : (vp === 'tablet' ? '768px viewport' : 'Full desktop width');
+        frameBefore.style.width = width;
+        frameAfter.style.width = width;
+        metaBefore.textContent = label + ' · Try scrolling, toggling Annual, or submitting form';
+        metaAfter.textContent = label + ' · Zero overflow, working toggle & validation';
+      }
+
+      modeBtns.split.addEventListener('click', function () { setMode('split'); });
+      modeBtns.before.addEventListener('click', function () { setMode('before'); });
+      modeBtns.after.addEventListener('click', function () { setMode('after'); });
+
+      vpBtns.mobile.addEventListener('click', function () { setViewport('mobile'); });
+      vpBtns.tablet.addEventListener('click', function () { setViewport('tablet'); });
+      vpBtns.desktop.addEventListener('click', function () { setViewport('desktop'); });
+    })();
+  </script>
+</body>
+</html>

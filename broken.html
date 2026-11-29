@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clearleaf Studio — Before (Broken Version)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    /* BUG 2: Sticky navbar has low z-index (1) while hero badge & modal sit inconsistently */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 800; color: #0f766e; font-size: 18px; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { color: #334155; text-decoration: none; font-size: 14px; }
+
+    /* BUG 1: Fixed 760px width + negative margin forces horizontal overflow on mobile (375px) */
+    .hero {
+      width: 760px;
+      margin: 28px auto 32px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 36px 40px;
+      position: relative;
+      z-index: 10; /* BUG 2: Higher z-index than sticky navbar so it slides OVER the navbar on scroll */
+    }
+    .hero h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; }
+    /* BUG 5: Low contrast muted text on dark background (fails WCAG AA) */
+    .hero p { margin: 0 0 24px; color: #475569; font-size: 16px; max-width: 560px; }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      margin-left: 260px; /* BUG 1: Pushes CTA off-screen on narrow viewports */
+    }
+    .btn-primary {
+      background: #14b8a6;
+      color: #ffffff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #64748b; /* BUG 5: Low contrast */
+      border: 1px solid #334155;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* BUG 5: Preview banner has no explicit height/aspect-ratio causing layout jump when injected */
+    .preview-banner {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      padding: 0 20px;
+    }
+    .preview-box {
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Pricing section */
+    .section {
+      max-width: 760px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toggle-wrap {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #475569;
+    }
+    .toggle-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .price {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    /* Lead form */
+    .form-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">Clearleaf Studio</div>
+    <nav class="nav-links">
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact">Book Demo</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Clean landing pages for independent makers</h1>
+    <p>Original fictional demo page containing 5 real-world frontend issues: mobile horizontal overflow, sticky navbar overlap, broken pricing toggle, silent form failure, and low contrast.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('contact').scrollIntoView()">Get Free Quote</button>
+      <button class="btn-ghost" onclick="document.getElementById('pricing').scrollIntoView()">View Plans</button>
+    </div>
+  </section>
+
+  <div class="preview-banner">
+    <div class="preview-box" id="late-banner"></div>
+  </div>
+
+  <section class="section" id="pricing">
+    <div class="section-head">
+      <div>
+        <h2 style="margin:0;">Simple Plans</h2>
+        <div style="font-size:13px; color:#64748b;">Switch between monthly and annual billing</div>
+      </div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn active" id="btn-monthly">Monthly</button>
+        <button class="toggle-btn" id="btn-annual">Annual (-20%)</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <strong>Starter Site</strong>
+        <div class="price" data-monthly="$45" data-annual="$36">$45</div>
+        <div style="font-size:13px; color:#64748b;">1 page layout + basic analytics</div>
+      </div>
+      <div class="card">
+        <strong>Growth Pack</strong>
+        <div class="price" data-monthly="$65" data-annual="$52">$65</div>
+        <div style="font-size:13px; color:#64748b;">Up to 5 fixes + mobile QA</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="form-card">
+      <h2 style="margin:0 0 8px;">Request a Quote</h2>
+      <p style="margin:0 0 16px; font-size:13px; color:#64748b;">Try submitting this form (empty or filled) to reproduce Bug #4.</p>
+      <form id="lead-form">
+        <div class="field">
+          <label for="name">Your Name</label>
+          <input id="name" name="name" placeholder="Alex Rivera" />
+        </div>
+        <div class="field">
+          <label for="email">Work Email</label>
+          <input id="email" name="email" placeholder="alex@example.com" />
+        </div>
+        <div class="field">
+          <label for="notes">Page URL / Issue</label>
+          <textarea id="notes" rows="2" placeholder="Mobile nav breaks under 400px..."></textarea>
+        </div>
+        <!-- BUG 4: Missing preventDefault & validation; clicking submits and reloads/resets silently -->
+        <button class="btn-primary">Send Request</button>
+        <div class="status-msg" id="form-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    // BUG 3: Event listener targets wrong class (.price-value instead of .price) and never switches active button state properly
+    document.getElementById('btn-annual').addEventListener('click', function () {
+      document.querySelectorAll('.price-value').forEach(function (el) {
+        el.textContent = el.dataset.annual;
+      });
+    });
+
+    // BUG 4: Submit handler checks wrong element id and does not call event.preventDefault()
+    document.getElementById('lead-form').addEventListener('submit', function () {
+      var emailEl = document.getElementById('user-email');
+      if (emailEl && emailEl.value.includes('@')) {
+        document.getElementById('form-status').textContent = 'Sent!';
+      }
+    });
+
+    // BUG 5: Delayed content injection without reserved height causes visible Cumulative Layout Shift (CLS)
+    setTimeout(function () {
+      var box = document.getElementById('late-banner');
+      if (box) {
+        box.innerHTML = '<div style="padding:28px 24px; background:#ccfbf1; color:#134e4a; font-weight:600; text-align:center;">Sample late-loaded promo banner (causes layout jump when height is unreserved)</div>';
+      }
+    }, 650);
+  </script>
+</body>
+</html>
